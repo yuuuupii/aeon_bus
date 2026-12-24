@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>イオン行きバス、次はどれ？</title>
+<meta name="claude:search" content="イオン海浜幕張店とイオンモール幕張新都心への無料お買物バスで、今から間に合う便と乗り場、家を出る時刻を表示する時刻表アプリ。">
+<style>
+:root{--bg:#f6f3f7;--card:#fff;--ink:#241c28;--sub:#675c6c;--line:#ddd3e0;--aeon:#97186f;--on:#fff;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#19141b;--card:#241d28;--ink:#f2ecf4;--sub:#b8abbd;--line:#43384a;--aeon:#e47cc0;--on:#230b1b}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#19141b;--card:#241d28;--ink:#f2ecf4;--sub:#b8abbd;--line:#43384a;--aeon:#e47cc0;--on:#230b1b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,"Hiragino Sans",sans-serif}
+main{max-width:460px;margin:auto;padding:16px}
+h1{font-size:1.15rem;margin:0 0 10px}
+.seg{display:flex;gap:6px;margin-bottom:8px}
+button,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px}
+.seg button{flex:1;font-size:.9rem}
+.seg button[aria-pressed=true]{background:var(--aeon);color:var(--on);border-color:var(--aeon);font-weight:700}
+#best{background:var(--card);border:3px solid var(--aeon);border-radius:14px;padding:14px;margin:12px 0}
+.big{font-size:2.6rem;font-weight:800;color:var(--aeon);line-height:1.2;font-variant-numeric:tabular-nums}
+.stop{font-size:1.3rem;font-weight:700}
+.sub,small{color:var(--sub);font-size:.85rem}
+li{border-bottom:1px solid var(--line);padding:8px 0}
+ul{list-style:none;padding:0;margin:0}
+label{display:block;margin:8px 0;font-size:.9rem}
+</style>
+</head>
+<body>
+<main>
+<h1>イオン行きバス、次はどれ？</h1>
+<div class="seg" id="dir"></div>
+<div class="seg" id="dest"></div>
+<div id="best" aria-live="polite"></div>
+<ul id="list"></ul>
+<label>曜日 <select id="day"><option value="auto">自動で判定</option><option value="w">平日ダイヤ</option><option value="h">土日祝ダイヤ</option></select></label>
+<p><small>バス停の標識はないので、乗るときは手を挙げて合図してください。時刻は道路事情でずれることがあります。年末年始は店頭やあすか交通（043-246-3431）で運行を確認してください。</small></p>
+</main>
+<script>
+const A="市町村アカデミー交差点", S="ステラガーデン幕張";
+const KAI="イオン海浜幕張店", MALL="イオンモール幕張新都心";
+const H="幕張本郷ルート", N="幕張西ルート", K="香澄・幕張西ルート", M="幕張町南側ルート";
+const trips=[];
+// back: 帰り / days: w=平日のみ / extra: 15・20・30日のみ / d=乗る時刻, a=着く時刻(不明は空)
+function add(back,route,stop,store,days,extra,list){list.split(" ").forEach(p=>{const[d,a=""]=p.split("-");trips.push({back,route,stop,store,days,extra,d,a})})}
+add(false,H,A,KAI,"all",false,"9:43-9:50 10:33-10:40 11:53-12:00 12:53-13:00");
+add(false,H,A,KAI,"all",true,"15:33-15:40 16:53-17:00 17:53-18:00 18:53-19:00");
+add(false,N,A,KAI,"all",false,"10:06-10:13 10:54-11:01 11:34-11:41 12:14-12:21 13:34-13:41 14:14-14:21");
+add(false,N,A,KAI,"all",true,"15:54-16:01 16:54-17:01 17:54-18:01 18:54-19:01");
+add(false,K,A,MALL,"w",false,"10:17-10:25 11:17-11:25 13:07-13:15 14:07-14:15 15:07-15:15 16:37-16:45 17:37-17:45");
+add(false,M,S,KAI,"w",false,"9:48-10:00 10:48-11:00 11:48-12:00 13:38-13:50 14:38-14:50");
+add(false,M,S,MALL,"w",false,"9:48-10:08 10:48-11:08 11:48-12:08 13:38-13:58 14:38-14:58");
+add(true,H,A,KAI,"all",false,"10:00 11:20 12:20 14:10");
+add(true,H,A,KAI,"all",true,"15:00 16:20 17:20 18:20 19:30");
+add(true,N,A,KAI,"all",false,"10:30 11:10 11:50 13:10 13:50 14:30");
+add(true,N,A,KAI,"all",true,"15:30 16:30 17:30 18:30 19:40");
+add(true,K,A,MALL,"w",false,"10:55-11:17 12:45-13:07 13:45-14:07 14:45-15:07 16:15-16:37 17:15-17:37");
+add(true,M,S,KAI,"w",false,"10:30-10:48 11:30-11:48 13:20-13:38 14:20-14:38");
+add(true,M,S,MALL,"w",false,"10:20-10:48 11:20-11:48 13:10-13:38 14:10-14:38");
+const HOL="2027-1-1 2027-1-11 2027-2-11 2027-2-23 2027-3-22 2027-4-29 2027-5-3 2027-5-4 2027-5-5 2027-7-19 2027-8-11 2027-9-20 2027-9-23 2027-10-11 2027-11-3 2027-11-23".split(" ");
+const min=t=>{const[h,m]=t.split(":");return h*60+ +m};
+const $=id=>document.getElementById(id);
+const load=(k,d)=>{try{return localStorage.getItem(k)||d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+let dest=load("dest","any"), dir="go";
+// 日本時間をUTCの値として扱う
+const jst=()=>new Date(Date.now()+9*3600e3);
+if(jst().getUTCHours()>=12)dir="back";
+function find(){
+  const now=jst(), nowM=now.getUTCHours()*60+now.getUTCMinutes();
+  for(let i=0;i<15;i++){
+    const day=new Date(now.getTime()+i*864e5), w=day.getUTCDay(), date=day.getUTCDate();
+    const key=day.getUTCFullYear()+"-"+(day.getUTCMonth()+1)+"-"+date;
+    let holiday=w===0||w===6||HOL.includes(key);
+    if(i===0&&$("day").value!=="auto")holiday=$("day").value==="h";
+    const list=trips.filter(t=>t.back===(dir==="back")&&(dest==="any"||t.store===dest)&&(t.days==="all"||!holiday)&&(!t.extra||[15,20,30].includes(date))&&(i>0||min(t.d)>=nowM))
+      .sort((x,y)=>min(x.d)-min(y.d)||min(x.a||x.d)-min(y.a||y.d));
+    if(list.length)return{list,i,day,holiday,left:min(list[0].d)-nowM};
+  }
+}
+function seg(id,items,cur,pick){
+  $(id).innerHTML="";
+  items.forEach(([v,n])=>{const b=document.createElement("button");b.textContent=n;b.setAttribute("aria-pressed",v===cur);b.onclick=()=>pick(v);$(id).append(b)});
+}
+const from=t=>t.back?t.store:t.stop;
+const to=t=>t.back?`${t.stop}${t.stop===A?"（石油公団側）":""}で降車${t.a?" "+t.a+"頃":""}`:`${t.store} ${t.a}着`;
+const note=t=>t.back&&(t.route===H||t.route===N)?"・当日のレシートが必要":"";
+const side=t=>!t.back&&t.stop===A?"（ゴルフプラザ側）":"";
+function render(){
+  seg("dir",[["go","行き"],["back","帰り"]],dir,v=>{dir=v;render()});
+  seg("dest",[["any","両方の店"],[KAI,"海浜幕張店"],[MALL,"幕張新都心"]],dest,v=>{dest=v;save("dest",v);render()});
+  const r=find();
+  if(!r){$("best").textContent="該当する便がありません。曜日の設定を確認してください。";$("list").innerHTML="";return}
+  const t=r.list[0];
+  const when=r.i===0?(r.left?`次のバスまであと${r.left}分`:"まもなく発車"):`今日の便は終了しました。次は${r.day.getUTCMonth()+1}月${r.day.getUTCDate()}日`;
+  $("best").innerHTML=`<div>${when}</div><div class="big">${t.d}発</div><div class="stop">${from(t)}${side(t)}</div><div>${to(t)}</div><div class="sub">${t.route}${note(t)}（${r.holiday?"土日祝":"平日"}ダイヤ）</div>`;
+  $("list").innerHTML=r.list.slice(1).map(t=>`<li><b>${t.d} ${from(t)}</b><br><span class="sub">${to(t)}・${t.route}${note(t)}</span></li>`).join("");
+}
+$("day").onchange=render;
+render();setInterval(render,15000);
+document.addEventListener("visibilitychange",render);
+</script>
+</body>
+</html>
